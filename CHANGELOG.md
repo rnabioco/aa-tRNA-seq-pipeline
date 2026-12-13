@@ -4,6 +4,25 @@ All notable changes to the aa-tRNA-seq pipeline are documented in this file.
 
 ## [Unreleased]
 
+## [v0.14.0] - 2026-12-13
+
+### Changed
+
+- **escpod 0.32.0 -> 0.37.0**, checksums in `scripts/setup-tools.sh` matched to
+  the release. Nothing between them changes what the default feature-network
+  charging bundle scores or the demux CRF path; 0.36.0 fixed the banded-DP
+  refinement frame for windowed (TCN) bundles. Re-run `pixi run setup`.
+- **Default LDX demux bundle is now `barcode_crf_ldx32_rna004@v0.2.3`**
+  (`ldx01`..`ldx32`). It is a separate retrain, so calls on `ldx01`..`ldx16`
+  are not identical to ldx16's and runs are not comparable across the switch;
+  the ldx16 bundle stays vendored (set `ldx.model` to reproduce an old run).
+  `ldx.min_crf_margin` stays at 1.0, measured for ldx16, not the bundle's
+  declared 2.0. (#226)
+- **`charging_tcn_sup6_rna004` v0.1.0 -> v0.1.2**, replacing the vendored
+  bundle, which was fitted on the pre-0.36.0 refinement frame (9% of calls
+  flip). Still not a default: the adapter-family gate (#178) is unresolved.
+  The default `charging_feature_nn_sup6_rna004@v0.1.0` is unchanged. (#226)
+
 ### Added
 
 - **Length-aware gate on 3' adapter calls (opt-in).** `detect_3p_adapters.py`
