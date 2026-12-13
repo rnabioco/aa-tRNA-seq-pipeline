@@ -81,9 +81,9 @@ class TestValidatePlan:
         assert errors(validate_plan(p, base, REPO_ROOT)) == []
 
     def test_unknown_codes_are_named_with_the_bundle(self, base):
-        p = plan({"a": {"ldx": "ldx17"}, "b": {"ldx": "ldx01", "fdx": "fdx09"}})
+        p = plan({"a": {"ldx": "ldx33"}, "b": {"ldx": "ldx01", "fdx": "fdx09"}})
         errs = errors(validate_plan(p, base, REPO_ROOT))
-        assert any("ldx17" in e and "barcode_crf_ldx16" in e for e in errs)
+        assert any("ldx33" in e and "barcode_crf_ldx32" in e for e in errs)
         assert any("fdx09" in e and "barcode_crf_fdx4" in e for e in errs)
 
     def test_fdx_needs_ldx(self, base):

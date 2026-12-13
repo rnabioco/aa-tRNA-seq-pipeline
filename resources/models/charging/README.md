@@ -201,10 +201,22 @@ from escapepod-rs#231 onward (**v0.10.0+**); an older `escpod` refuses the
 bundle with ``missing field `gbm` ``. `escpod_version` in
 `config/config-base.yml` is pinned at or above that for this reason.
 
-## `charging_tcn_sup6_rna004@v0.1.0` — vendored, NOT wired up
+## `charging_tcn_sup6_rna004@v0.1.2` — vendored, NOT wired up
 
-Released 2026-09-07 from
-`https://github.com/rnabioco/escapepod-models/releases/tag/charging_tcn_sup6_rna004%40v0.1.0`.
+Released 2026-12-13 (escapepod-models#155; built on leech 0.18.0 / escpod
+0.36.0) and vendored from a local escapepod-models build, its ONNX checked
+against `models/MANIFEST.json` (`83d68c5f…c0e0`). **It replaced v0.1.0
+(2026-09-07), and that is not optional under the pinned escpod:** escpod 0.36.0
+fixed the banded-DP refinement frame (escapepod-rs#546), and v0.1.0 was fitted
+on corpora refined with the old, shifted one — on 10,000 real reads its
+P(charged) moves by a median 0.03 and 9% of calls flip at 0.5. v0.1.2 is
+retrained on a corpus built with 0.36.0 (its `prepare_config` records `refine_revision: current`; it is not
+lifted into `waveform_model.preprocessing`, so escpod 0.37.0 logs its "legacy/absent refine_revision" warning on load — expected, not a defect).
+Cross-experiment test (PBK76980): AUROC 0.9750, balanced accuracy 0.9594,
+recall uncharged 0.9896 / charged 0.9292; operating point `cl` 200 at FPR 0.0043
+/ TPR 0.975. It is still wired into nothing by default: the adapter-family
+gate below is unchanged.
+
 A different architecture (`TCNDwellResidualLN`, a temporal convolutional net
 over raw signal) from the two `charging_feature_nn_*` bundles above, and
 vendored so it verifies and is on disk, but **`charging.model` does not point
@@ -220,8 +232,8 @@ should (tracked in rnabioco/aa-tRNA-seq-pipeline#178):
   structured metadata block a bundle can declare for exactly this
   (escapepod-rs#341, direct response to escapepod-models#138) — escpod carries
   it but does not enforce it, so building the actual check is still on this
-  pipeline. Our vendored copy of this bundle predates the field, so it has
-  none to check yet either; that needs escapepod-models to re-issue it.
+  pipeline. v0.1.2 still carries no `adapter_window` block, only the prose caveat in its `caveats`, so there is nothing
+  machine-readable to check yet either.
 
 Two things that used to block it are done:
 
@@ -274,7 +286,7 @@ error if it doesn't.
 
 | File | sha256 | Notes |
 |---|---|---|
-| `charging_tcn_sup6_rna004.onnx` | `1e4d171f…acfa13a` | TCN over 3 input tensors (`signal [B,2,390]`, `sequence [B,36,390]`, `features [B,12,21]`), opset 18, output `[B,1]` (single logit, see above). |
+| `charging_tcn_sup6_rna004.onnx` | `83d68c5f…c0e0` | TCN over 3 input tensors (`signal [B,2,390]`, `sequence [B,36,390]`, `features [B,12,21]`), opset 18, output `[B,1]` (single logit, see above). |
 | `9mer_levels_v1.txt` | `1d366c9e…f13e63` | **A symlink** to `resources/kmers/9mer_levels_v1.txt`, same as the other bundles — byte-identical, verified at vendor time. |
 | `metadata.json` | — | Runtime sidecar: anchor, the three tensors' geometry, abstain rule, calibration, operating point. |
 | `provenance.json` | — | Training provenance and published metrics. |

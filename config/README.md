@@ -88,7 +88,8 @@ See `config-demux-test.yml` for a complete example.
 ### YAML Format (With LDX Demultiplexing)
 
 LDX is the successor barcode set, and `escpod demux` is the successor demux
-backend. The current bundle names these barcodes `ldx01`..`ldx16`. Older
+backend. The current bundle (ldx32) names these barcodes `ldx01`..`ldx32`; the older
+ldx16 bundle, still vendored, names `ldx01`..`ldx16`. Older
 `barcode_crf_nbc16_rna004` bundles emit `nbc01`..`nbc16` for the same physical
 barcodes; the pipeline canonicalises those to `ldx` and records the upstream
 name in an `@CO` line, so either bundle can be configured. Rather than classifying boundary-gated
@@ -113,7 +114,7 @@ and enable the backend:
 ```yaml
 ldx:
     enabled: true
-    model: "resources/models/demux/barcode_crf_ldx16_rna004@v0.1.0"
+    model: "resources/models/demux/barcode_crf_ldx32_rna004@v0.2.3"
     gpu: true            # needs the published GPU build; see Performance below
     min_margin: 0        # retired; the lattice gate supersedes it
     ref_scores: true     # record the lattice's own log P(barcode | signal)
@@ -183,7 +184,7 @@ once the reads they recovered were scored against an independent label (see
 `resources/models/demux/README.md`). Inspect a bundle with:
 
 ```bash
-escpod demux --model resources/models/demux/barcode_crf_ldx16_rna004@v0.1.0 --info
+escpod demux --model resources/models/demux/barcode_crf_ldx32_rna004@v0.2.3 --info
 ```
 
 Do not override the boundary detector. LLR boundaries cost 17.2 points of

@@ -388,7 +388,7 @@ def get_ldx_model():
         sys.exit(
             "ldx.enabled is true but ldx.model is unset. Point it at a CRF "
             "bundle directory, e.g. "
-            "resources/models/demux/barcode_crf_ldx16_rna004@v0.1.0"
+            "resources/models/demux/barcode_crf_ldx32_rna004@v0.2.3"
         )
     if not os.path.isabs(model):
         model = os.path.join(PIPELINE_DIR, model)
@@ -409,11 +409,11 @@ def get_ldx_model():
     if os.path.basename(model).startswith("barcode_crf_nbc"):
         sys.exit(
             f"ldx.model points at a retired nbc bundle: {os.path.basename(model)}\n"
-            "This pipeline runs the ldx16 panel, whose references are named "
-            "`ldx01`..`ldx16`. nbc16 is a different retrain — ~8% of calls "
+            "This pipeline runs the ldx panel, whose references are named "
+            "`ldx01`..`ldx32`. nbc16 is a different retrain — ~8% of calls "
             "differ — so switching is not a rename and results are not "
             "comparable across it.\n"
-            "Use resources/models/demux/barcode_crf_ldx16_rna004@v0.1.0."
+            "Use resources/models/demux/barcode_crf_ldx32_rna004@v0.2.3."
         )
     return model
 
