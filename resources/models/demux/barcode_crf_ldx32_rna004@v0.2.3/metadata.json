@@ -1,0 +1,1062 @@
+{
+  "format": "escapepod-crf-encoder/1",
+  "onnx": "barcode_crf_ldx32_rna004.onnx",
+  "opset": 17,
+  "input": {
+    "name": "signal",
+    "shape": [
+      "batch",
+      1,
+      3000
+    ],
+    "dtype": "float32",
+    "layout": "batch-major",
+    "domain": "raw pA, standardised"
+  },
+  "output": {
+    "name": "scores",
+    "shape": [
+      300,
+      "batch",
+      1280
+    ],
+    "dtype": "float32",
+    "layout": "time-major",
+    "note": "T = CHUNK / stride; NOT batch-major like the boundary CNN"
+  },
+  "standardisation": {
+    "mean": 60.61997921206948,
+    "stdev": 9.20953912305233,
+    "source": "float(X.mean())/float(X.std()) over st_data.npz",
+    "warning": "config.toml's [standardisation] block holds SeqTagger's 80.8758975922949/17.26975967138176, which these weights were NOT trained with. Using those silently degrades the decode."
+  },
+  "signal": {
+    "chunk": 3000,
+    "stride": 10,
+    "anchor": "adapter_end",
+    "window": "[adapter_end - chunk, adapter_end]"
+  },
+  "crf": {
+    "state_len": 4,
+    "n_base": 4,
+    "alphabet": [
+      "N",
+      "A",
+      "C",
+      "G",
+      "T"
+    ],
+    "blank_score": 2.0,
+    "n_score": 1280,
+    "n_states": 256,
+    "scores_per_state": 5,
+    "decode": "Viterbi over n_states x scores_per_state; not expressible in standard ONNX ops, so it stays in the consumer"
+  },
+  "provenance": {
+    "checkpoint": "results/barcode_crf_ldx32_rna004/barcode_crf_ldx32_rna004.pt",
+    "config": "/beevol/home/jhessel/scratch/bowline-pixi/envs/escapepod-models-13701128627405119133/envs/boundary/lib/python3.12/site-packages/leech/crf/configs/crf_ctc.toml",
+    "encoder": [
+      "conv",
+      "rnns",
+      "linear"
+    ]
+  },
+  "barcodes": [
+    {
+      "name": "ldx01",
+      "sequence": "AGAAGCCGGGCTCCTCAGGAACTCTCATTAAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx02",
+      "sequence": "AGAACGTGCGGCCAAATCGAGCGCTAGACCAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx03",
+      "sequence": "AGAAGGACTATTATCGCACGCTACCAGAGGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx04",
+      "sequence": "AGAAGTTAATACTCTTTATTACGACTATCCCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx05",
+      "sequence": "AGAAGTGTATAGGCGAATAGTCCCGGTAGTGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx06",
+      "sequence": "AGAACGAGAAATGATGATAGCCGAATTAGGCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx07",
+      "sequence": "AGAATAGCCCAATTCAGAGGGAAATAGGAGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx08",
+      "sequence": "AGAACTGGAAAGTGAGTCTTACCTTAACTCCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx09",
+      "sequence": "AGAACGTATAAATCTGGCCCTCTATAACGGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx10",
+      "sequence": "AGAAACACAGCTGCGATGATGCCCGTGATGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx11",
+      "sequence": "AGAAGAGTGGGCCGACGTTGGTTTAGCGCATAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx12",
+      "sequence": "AGAACAACCCAGATATCTAACGAAATACACGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx13",
+      "sequence": "AGAATGGATGTCGTCCTTGCGGTGTAAGTTGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx14",
+      "sequence": "AGAAGGTAGAGCTAATAGGAACATGGAGTTCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx15",
+      "sequence": "AGAACGTTTGTGGCGCAAACACTCGGATCGGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx16",
+      "sequence": "AGAACGGCACACGTTGTGATAGACAATTATTAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx17",
+      "sequence": "AGAATGTAGGTGAAACTTCCAGTACAGAGGCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx18",
+      "sequence": "AGAATTCAACATACAGACCGTGCAGCGAAGTAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx19",
+      "sequence": "AGAAACTCCATCATACGAGAGAAAGTCCCGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx20",
+      "sequence": "AGAAGCTGCGTATTCCCTACGTTCAACATGTAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx21",
+      "sequence": "AGAAGTATTGTGGATGCTAGCGTAAGCCGGCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx22",
+      "sequence": "AGAACTTCATGTGTTGCGCCCTGATTAATCCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx23",
+      "sequence": "AGAACTTAATAGTGATAGGCCTATAATCCCGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx24",
+      "sequence": "AGAAGTAATTTGGGAGCAGAATCGGATCGCAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx25",
+      "sequence": "AGAAATGACGATGTTCGAGCTTTATCCCTGGAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx26",
+      "sequence": "AGAAAGGGTACTCCAGGCCAGGGCTGGAAATAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx27",
+      "sequence": "AGAATTGGATGTAGGGCGAATATGGCGTAACAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx28",
+      "sequence": "AGAATCAACGCGCCAACGGATCTCACCTTCCAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx29",
+      "sequence": "AGAAAGTTCCTTTACCGCTATCCTTTCTAACAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx30",
+      "sequence": "AGAACGTCGAGACCTAAGTAGAGGTGATTGAAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx31",
+      "sequence": "AGAACGAAGAAGCCATCTCTCTCATGCGGATAGGTAGTAGGTTC"
+    },
+    {
+      "name": "ldx32",
+      "sequence": "AGAAATAAAGTGGAAGACGGCTATACAAGGCAGGTAGTAGGTTC"
+    }
+  ],
+  "boundary": {
+    "method": "cnn",
+    "onnx": "adapter_rna004.onnx",
+    "model_id": "adapter_rna004@v1.1.0",
+    "sha256": "b59f8667187ef9fa7e940cd37b108f8d5f3c6d6213ca841cda6eced0e33d26b5",
+    "input": {
+      "min_obs_adapter": 1000,
+      "max_obs_trace": 16000,
+      "downscale_factor": 10,
+      "input_len": 1500,
+      "pad_value": -5.0,
+      "source": "escapepod_models.config.DataConfig"
+    },
+    "margin": 200,
+    "clamp_max_shift": 0
+  },
+  "gate": {
+    "min_crf_margin": 2.0,
+    "quantity": "crf_margin = log P(best ref | signal) - log P(runner-up | signal)",
+    "runtime_flag": "escpod demux basecall --min-crf-margin",
+    "calibration": {
+      "source": "scripts/ldx/calibrate_crf.py",
+      "n_reads": 4000,
+      "n_references": 32,
+      "at_gate": {
+        "margin": 2.0,
+        "yield_": 0.972,
+        "precision": 0.9930555555555556,
+        "retain_reversed": 0.24925,
+        "retain_shuffled": 0.0,
+        "retain_noise": 0.0,
+        "retain_blank": 0.0
+      },
+      "auto_recommended": {
+        "min_crf_margin": 1.25,
+        "yield_": 0.97975,
+        "precision": 0.990558816024496,
+        "retain_shuffled": 0.0
+      }
+    }
+  },
+  "model": {
+    "id": "barcode_crf_ldx32_rna004",
+    "version": "0.2.3",
+    "chemistry": "rna004",
+    "notes": "The shipped 16-code CRF cannot read ldx17-32 -- it snaps an unseen code onto a trained sequence at edit distance 0 with a normal margin, so it cannot be used to bootstrap or check labels for the new codes. Their labels come from EDX alone. See dev-notes/ldx32-pool-orientation.md."
+  },
+  "metrics": {
+    "source": "workflow/rules/barcode_crf.smk (eval_window_ab.py + decode_position_profile.py)",
+    "verified": true,
+    "split": "the corpus's recorded held-out split, carved per code BEFORE the cap by extract_chunks.py, so these reads were never trained on",
+    "n_train": 357472,
+    "n_test": 765961,
+    "n_scored": 60000,
+    "panel": "ldx32",
+    "grouped_by": "code",
+    "geometry": {
+      "chunk": 3000,
+      "target_len": 48,
+      "state_len": 4,
+      "emits": 44
+    },
+    "standardisation": {
+      "mean": 60.61997921206948,
+      "stdev": 9.20953912305233
+    },
+    "final_train_loss": 0.002219746787938954,
+    "selected_train_loss": 0.002219746787938954,
+    "weights_from_epoch": 32,
+    "epochs": 32,
+    "lr": 0.001,
+    "exact_match_to_emitted_reference": 0.9799666666666667,
+    "median_decoded_len": 44.0,
+    "per_base_error": {
+      "all_emitted": 0.006744318181818182,
+      "shared_constant": 0.006744318181818182,
+      "lead": null
+    },
+    "balanced_precision@0.97": 0.9871227662892412,
+    "balanced_recall@0.97": 0.9662018576526213,
+    "per_group": {
+      "LDX1-8": {
+        "n": 16321,
+        "ref_min_pairwise": 13,
+        "median_edit_distance": 0.0,
+        "median_margin": 14.0,
+        "by_recovery": {
+          "1.00": {
+            "bal_recall": 0.9805558653282606,
+            "bal_precision": 0.9710182540221927,
+            "errors": 245,
+            "per_code": {
+              "ldx01": {
+                "recall": 0.9761321909424725,
+                "precision": 0.9937694704049844,
+                "n": 1634
+              },
+              "ldx02": {
+                "recall": 0.9750240153698367,
+                "precision": 0.9539473684210527,
+                "n": 1041
+              },
+              "ldx03": {
+                "recall": 0.9923664122137404,
+                "precision": 0.9187279151943463,
+                "n": 524
+              },
+              "ldx04": {
+                "recall": 0.9731075697211156,
+                "precision": 0.9838872104733132,
+                "n": 1004
+              },
+              "ldx05": {
+                "recall": 0.988394584139265,
+                "precision": 0.9911637931034483,
+                "n": 4653
+              },
+              "ldx06": {
+                "recall": 0.985792349726776,
+                "precision": 0.9832848837209303,
+                "n": 2745
+              },
+              "ldx07": {
+                "recall": 0.9901466544454629,
+                "precision": 0.9958515787047707,
+                "n": 4364
+              },
+              "ldx08": {
+                "recall": 0.9634831460674157,
+                "precision": 0.9475138121546961,
+                "n": 356
+              }
+            }
+          },
+          "0.99": {
+            "bal_recall": 0.9786607359458319,
+            "bal_precision": 0.9864857389019879,
+            "errors": 116,
+            "per_code": {
+              "ldx01": {
+                "recall": 0.9761321909424725,
+                "precision": 0.9937694704049844,
+                "n": 1634
+              },
+              "ldx02": {
+                "recall": 0.968299711815562,
+                "precision": 0.9776915615906887,
+                "n": 1041
+              },
+              "ldx03": {
+                "recall": 0.9904580152671756,
+                "precision": 0.9719101123595506,
+                "n": 524
+              },
+              "ldx04": {
+                "recall": 0.9731075697211156,
+                "precision": 0.9918781725888325,
+                "n": 1004
+              },
+              "ldx05": {
+                "recall": 0.9853857726198152,
+                "precision": 0.9971726837755546,
+                "n": 4653
+              },
+              "ldx06": {
+                "recall": 0.9843351548269581,
+                "precision": 0.9901062660315134,
+                "n": 2745
+              },
+              "ldx07": {
+                "recall": 0.9880843263061412,
+                "precision": 0.997686256362795,
+                "n": 4364
+              },
+              "ldx08": {
+                "recall": 0.9634831460674157,
+                "precision": 0.9716713881019831,
+                "n": 356
+              }
+            }
+          },
+          "0.97": {
+            "bal_recall": 0.9577355972407655,
+            "bal_precision": 0.9896369461369281,
+            "errors": 63,
+            "per_code": {
+              "ldx01": {
+                "recall": 0.9736842105263158,
+                "precision": 0.994375,
+                "n": 1634
+              },
+              "ldx02": {
+                "recall": 0.9673390970220941,
+                "precision": 0.9911417322834646,
+                "n": 1041
+              },
+              "ldx03": {
+                "recall": 0.9885496183206107,
+                "precision": 0.9736842105263158,
+                "n": 524
+              },
+              "ldx04": {
+                "recall": 0.9731075697211156,
+                "precision": 0.9928861788617886,
+                "n": 1004
+              },
+              "ldx05": {
+                "recall": 0.9815173006662369,
+                "precision": 0.9993435448577681,
+                "n": 4653
+              },
+              "ldx06": {
+                "recall": 0.9063752276867031,
+                "precision": 0.9975942261427426,
+                "n": 2745
+              },
+              "ldx07": {
+                "recall": 0.986480293308891,
+                "precision": 0.9988399071925754,
+                "n": 4364
+              },
+              "ldx08": {
+                "recall": 0.8848314606741573,
+                "precision": 0.9692307692307692,
+                "n": 356
+              }
+            }
+          },
+          "0.95": {
+            "bal_recall": 0.93136922119443,
+            "bal_precision": 0.9899918599349387,
+            "errors": 60,
+            "per_code": {
+              "ldx01": {
+                "recall": 0.9736842105263158,
+                "precision": 0.994375,
+                "n": 1634
+              },
+              "ldx02": {
+                "recall": 0.9673390970220941,
+                "precision": 0.9911417322834646,
+                "n": 1041
+              },
+              "ldx03": {
+                "recall": 0.9885496183206107,
+                "precision": 0.9736842105263158,
+                "n": 524
+              },
+              "ldx04": {
+                "recall": 0.9731075697211156,
+                "precision": 0.9928861788617886,
+                "n": 1004
+              },
+              "ldx05": {
+                "recall": 0.9815173006662369,
+                "precision": 0.9993435448577681,
+                "n": 4653
+              },
+              "ldx06": {
+                "recall": 0.8021857923497268,
+                "precision": 0.9977344811961939,
+                "n": 2745
+              },
+              "ldx07": {
+                "recall": 0.986480293308891,
+                "precision": 0.9988399071925754,
+                "n": 4364
+              },
+              "ldx08": {
+                "recall": 0.7780898876404494,
+                "precision": 0.9719298245614035,
+                "n": 356
+              }
+            }
+          }
+        }
+      },
+      "LDX17-24": {
+        "n": 15690,
+        "ref_min_pairwise": 10,
+        "median_edit_distance": 0.0,
+        "median_margin": 12.0,
+        "by_recovery": {
+          "1.00": {
+            "bal_recall": 0.982715821818245,
+            "bal_precision": 0.9518175936337157,
+            "errors": 227,
+            "per_code": {
+              "ldx17": {
+                "recall": 0.9885914874945151,
+                "precision": 0.973638720829732,
+                "n": 2279
+              },
+              "ldx18": {
+                "recall": 0.9666666666666667,
+                "precision": 0.9090909090909091,
+                "n": 300
+              },
+              "ldx19": {
+                "recall": 0.9897959183673469,
+                "precision": 0.958498023715415,
+                "n": 980
+              },
+              "ldx20": {
+                "recall": 0.9787234042553191,
+                "precision": 0.8,
+                "n": 94
+              },
+              "ldx21": {
+                "recall": 0.9896402877697842,
+                "precision": 0.9939306358381503,
+                "n": 3475
+              },
+              "ldx22": {
+                "recall": 0.9852862493311931,
+                "precision": 0.999728555917481,
+                "n": 3738
+              },
+              "ldx23": {
+                "recall": 0.9829726853494147,
+                "precision": 0.9882310984308131,
+                "n": 2819
+              },
+              "ldx24": {
+                "recall": 0.9800498753117207,
+                "precision": 0.991422805247225,
+                "n": 2005
+              }
+            }
+          },
+          "0.99": {
+            "bal_recall": 0.980556995200362,
+            "bal_precision": 0.9717730001028562,
+            "errors": 101,
+            "per_code": {
+              "ldx17": {
+                "recall": 0.9798157086441421,
+                "precision": 0.9946547884187082,
+                "n": 2279
+              },
+              "ldx18": {
+                "recall": 0.9666666666666667,
+                "precision": 0.9235668789808917,
+                "n": 300
+              },
+              "ldx19": {
+                "recall": 0.9826530612244898,
+                "precision": 0.9866803278688525,
+                "n": 980
+              },
+              "ldx20": {
+                "recall": 0.9787234042553191,
+                "precision": 0.8846153846153846,
+                "n": 94
+              },
+              "ldx21": {
+                "recall": 0.9893525179856115,
+                "precision": 0.9976784677887406,
+                "n": 3475
+              },
+              "ldx22": {
+                "recall": 0.9852862493311931,
+                "precision": 0.999728555917481,
+                "n": 3738
+              },
+              "ldx23": {
+                "recall": 0.9819084781837532,
+                "precision": 0.9928263988522238,
+                "n": 2819
+              },
+              "ldx24": {
+                "recall": 0.9800498753117207,
+                "precision": 0.9944331983805668,
+                "n": 2005
+              }
+            }
+          },
+          "0.97": {
+            "bal_recall": 0.9692566132317872,
+            "bal_precision": 0.9766495376971814,
+            "errors": 76,
+            "per_code": {
+              "ldx17": {
+                "recall": 0.9789381307591049,
+                "precision": 0.9950936663693131,
+                "n": 2279
+              },
+              "ldx18": {
+                "recall": 0.9633333333333334,
+                "precision": 0.956953642384106,
+                "n": 300
+              },
+              "ldx19": {
+                "recall": 0.9826530612244898,
+                "precision": 0.9866803278688525,
+                "n": 980
+              },
+              "ldx20": {
+                "recall": 0.9787234042553191,
+                "precision": 0.8846153846153846,
+                "n": 94
+              },
+              "ldx21": {
+                "recall": 0.9893525179856115,
+                "precision": 0.9976784677887406,
+                "n": 3475
+              },
+              "ldx22": {
+                "recall": 0.9384697699304441,
+                "precision": 0.999715018523796,
+                "n": 3738
+              },
+              "ldx23": {
+                "recall": 0.9425328130542746,
+                "precision": 0.9955039340576995,
+                "n": 2819
+              },
+              "ldx24": {
+                "recall": 0.9800498753117207,
+                "precision": 0.9969558599695586,
+                "n": 2005
+              }
+            }
+          },
+          "0.95": {
+            "bal_recall": 0.9575026590862666,
+            "bal_precision": 0.9766220902568135,
+            "errors": 76,
+            "per_code": {
+              "ldx17": {
+                "recall": 0.9789381307591049,
+                "precision": 0.9950936663693131,
+                "n": 2279
+              },
+              "ldx18": {
+                "recall": 0.9633333333333334,
+                "precision": 0.956953642384106,
+                "n": 300
+              },
+              "ldx19": {
+                "recall": 0.9826530612244898,
+                "precision": 0.9866803278688525,
+                "n": 980
+              },
+              "ldx20": {
+                "recall": 0.9787234042553191,
+                "precision": 0.8846153846153846,
+                "n": 94
+              },
+              "ldx21": {
+                "recall": 0.9893525179856115,
+                "precision": 0.9976784677887406,
+                "n": 3475
+              },
+              "ldx22": {
+                "recall": 0.8852327447833066,
+                "precision": 0.9996978851963746,
+                "n": 3738
+              },
+              "ldx23": {
+                "recall": 0.9017382050372472,
+                "precision": 0.995301487862177,
+                "n": 2819
+              },
+              "ldx24": {
+                "recall": 0.9800498753117207,
+                "precision": 0.9969558599695586,
+                "n": 2005
+              }
+            }
+          }
+        }
+      },
+      "LDX25-32": {
+        "n": 15081,
+        "ref_min_pairwise": 14,
+        "median_edit_distance": 0.0,
+        "median_margin": 14.0,
+        "by_recovery": {
+          "1.00": {
+            "bal_recall": 0.9837908963064459,
+            "bal_precision": 0.9747479182290434,
+            "errors": 238,
+            "per_code": {
+              "ldx25": {
+                "recall": 0.9896563229896563,
+                "precision": 0.9880079946702198,
+                "n": 2997
+              },
+              "ldx26": {
+                "recall": 0.9832820061592609,
+                "precision": 0.9898139946855624,
+                "n": 2273
+              },
+              "ldx27": {
+                "recall": 1.0,
+                "precision": 0.9346210995542348,
+                "n": 629
+              },
+              "ldx28": {
+                "recall": 0.9912434325744308,
+                "precision": 0.9658703071672355,
+                "n": 571
+              },
+              "ldx29": {
+                "recall": 0.9635036496350365,
+                "precision": 0.9635036496350365,
+                "n": 274
+              },
+              "ldx30": {
+                "recall": 0.9781997187060478,
+                "precision": 0.9768258426966292,
+                "n": 1422
+              },
+              "ldx31": {
+                "recall": 0.9822767552828903,
+                "precision": 0.9907184599518735,
+                "n": 2934
+              },
+              "ldx32": {
+                "recall": 0.9821652851042452,
+                "precision": 0.988621997471555,
+                "n": 3981
+              }
+            }
+          },
+          "0.99": {
+            "bal_recall": 0.9821139378902006,
+            "bal_precision": 0.9874964058526423,
+            "errors": 118,
+            "per_code": {
+              "ldx25": {
+                "recall": 0.9843176509843177,
+                "precision": 0.9979702300405954,
+                "n": 2997
+              },
+              "ldx26": {
+                "recall": 0.9819621645402552,
+                "precision": 0.9946524064171123,
+                "n": 2273
+              },
+              "ldx27": {
+                "recall": 0.9984101748807631,
+                "precision": 0.988976377952756,
+                "n": 629
+              },
+              "ldx28": {
+                "recall": 0.989492119089317,
+                "precision": 0.9843205574912892,
+                "n": 571
+              },
+              "ldx29": {
+                "recall": 0.9635036496350365,
+                "precision": 0.9635036496350365,
+                "n": 274
+              },
+              "ldx30": {
+                "recall": 0.9767932489451476,
+                "precision": 0.9872068230277186,
+                "n": 1422
+              },
+              "ldx31": {
+                "recall": 0.9822767552828903,
+                "precision": 0.9907184599518735,
+                "n": 2934
+              },
+              "ldx32": {
+                "recall": 0.9801557397638784,
+                "precision": 0.9926227423047571,
+                "n": 3981
+              }
+            }
+          },
+          "0.97": {
+            "bal_recall": 0.9697916770268081,
+            "bal_precision": 0.9909964744274151,
+            "errors": 70,
+            "per_code": {
+              "ldx25": {
+                "recall": 0.94994994994995,
+                "precision": 0.9982468443197756,
+                "n": 2997
+              },
+              "ldx26": {
+                "recall": 0.9819621645402552,
+                "precision": 0.9964285714285714,
+                "n": 2273
+              },
+              "ldx27": {
+                "recall": 0.9936406995230525,
+                "precision": 0.9984025559105432,
+                "n": 629
+              },
+              "ldx28": {
+                "recall": 0.9649737302977233,
+                "precision": 0.9856887298747764,
+                "n": 571
+              },
+              "ldx29": {
+                "recall": 0.9635036496350365,
+                "precision": 0.9635036496350365,
+                "n": 274
+              },
+              "ldx30": {
+                "recall": 0.9753867791842475,
+                "precision": 0.9956927494615937,
+                "n": 1422
+              },
+              "ldx31": {
+                "recall": 0.9809134287661895,
+                "precision": 0.9934414911977908,
+                "n": 2934
+              },
+              "ldx32": {
+                "recall": 0.9480030143180106,
+                "precision": 0.9965672035912332,
+                "n": 3981
+              }
+            }
+          },
+          "0.95": {
+            "bal_recall": 0.9548745319831338,
+            "bal_precision": 0.9908949063554257,
+            "errors": 70,
+            "per_code": {
+              "ldx25": {
+                "recall": 0.9075742409075742,
+                "precision": 0.998165137614679,
+                "n": 2997
+              },
+              "ldx26": {
+                "recall": 0.9819621645402552,
+                "precision": 0.9964285714285714,
+                "n": 2273
+              },
+              "ldx27": {
+                "recall": 0.9936406995230525,
+                "precision": 0.9984025559105432,
+                "n": 629
+              },
+              "ldx28": {
+                "recall": 0.9264448336252189,
+                "precision": 0.9851024208566108,
+                "n": 571
+              },
+              "ldx29": {
+                "recall": 0.9635036496350365,
+                "precision": 0.9635036496350365,
+                "n": 274
+              },
+              "ldx30": {
+                "recall": 0.9753867791842475,
+                "precision": 0.9956927494615937,
+                "n": 1422
+              },
+              "ldx31": {
+                "recall": 0.9809134287661895,
+                "precision": 0.9934414911977908,
+                "n": 2934
+              },
+              "ldx32": {
+                "recall": 0.9095704596834966,
+                "precision": 0.99642267473858,
+                "n": 3981
+              }
+            }
+          }
+        }
+      },
+      "LDX9-16": {
+        "n": 12908,
+        "ref_min_pairwise": 14,
+        "median_edit_distance": 0.0,
+        "median_margin": 15.0,
+        "by_recovery": {
+          "1.00": {
+            "bal_recall": 0.9811564691760915,
+            "bal_precision": 0.973291213311559,
+            "errors": 227,
+            "per_code": {
+              "ldx09": {
+                "recall": 0.9749216300940439,
+                "precision": 0.941473259334006,
+                "n": 957
+              },
+              "ldx10": {
+                "recall": 0.9836817950025497,
+                "precision": 0.9902464065708418,
+                "n": 1961
+              },
+              "ldx11": {
+                "recall": 0.987410071942446,
+                "precision": 0.9699646643109541,
+                "n": 556
+              },
+              "ldx12": {
+                "recall": 0.9702970297029703,
+                "precision": 0.9363057324840764,
+                "n": 303
+              },
+              "ldx13": {
+                "recall": 0.9891838741396264,
+                "precision": 0.9814634146341463,
+                "n": 2034
+              },
+              "ldx14": {
+                "recall": 0.979776247848537,
+                "precision": 0.9891398783666377,
+                "n": 2324
+              },
+              "ldx15": {
+                "recall": 0.9820670127418594,
+                "precision": 0.9834593572778828,
+                "n": 2119
+              },
+              "ldx16": {
+                "recall": 0.9819140919366993,
+                "precision": 0.994276993513926,
+                "n": 2654
+              }
+            }
+          },
+          "0.99": {
+            "bal_recall": 0.9802911349904614,
+            "bal_precision": 0.9835593154374598,
+            "errors": 108,
+            "per_code": {
+              "ldx09": {
+                "recall": 0.9717868338557993,
+                "precision": 0.976890756302521,
+                "n": 957
+              },
+              "ldx10": {
+                "recall": 0.9826619071902091,
+                "precision": 0.9953512396694215,
+                "n": 1961
+              },
+              "ldx11": {
+                "recall": 0.987410071942446,
+                "precision": 0.9803571428571428,
+                "n": 556
+              },
+              "ldx12": {
+                "recall": 0.9702970297029703,
+                "precision": 0.9363057324840764,
+                "n": 303
+              },
+              "ldx13": {
+                "recall": 0.988692232055064,
+                "precision": 0.9960376423972264,
+                "n": 2034
+              },
+              "ldx14": {
+                "recall": 0.9789156626506024,
+                "precision": 0.9973695747479175,
+                "n": 2324
+              },
+              "ldx15": {
+                "recall": 0.9806512505899009,
+                "precision": 0.9918854415274463,
+                "n": 2119
+              },
+              "ldx16": {
+                "recall": 0.9819140919366993,
+                "precision": 0.994276993513926,
+                "n": 2654
+              }
+            }
+          },
+          "0.97": {
+            "bal_recall": 0.9680235431111244,
+            "bal_precision": 0.99120810689544,
+            "errors": 64,
+            "per_code": {
+              "ldx09": {
+                "recall": 0.9665621734587252,
+                "precision": 0.9903640256959315,
+                "n": 957
+              },
+              "ldx10": {
+                "recall": 0.9408465068842428,
+                "precision": 0.9951456310679612,
+                "n": 1961
+              },
+              "ldx11": {
+                "recall": 0.987410071942446,
+                "precision": 0.9803571428571428,
+                "n": 556
+              },
+              "ldx12": {
+                "recall": 0.966996699669967,
+                "precision": 0.9766666666666667,
+                "n": 303
+              },
+              "ldx13": {
+                "recall": 0.987708947885939,
+                "precision": 0.9965277777777778,
+                "n": 2034
+              },
+              "ldx14": {
+                "recall": 0.9789156626506024,
+                "precision": 0.9986830553116769,
+                "n": 2324
+              },
+              "ldx15": {
+                "recall": 0.9801793298725814,
+                "precision": 0.9947318007662835,
+                "n": 2119
+              },
+              "ldx16": {
+                "recall": 0.9355689525244913,
+                "precision": 0.9971887550200803,
+                "n": 2654
+              }
+            }
+          },
+          "0.95": {
+            "bal_recall": 0.9541382355288696,
+            "bal_precision": 0.9912196393243635,
+            "errors": 63,
+            "per_code": {
+              "ldx09": {
+                "recall": 0.9665621734587252,
+                "precision": 0.9903640256959315,
+                "n": 957
+              },
+              "ldx10": {
+                "recall": 0.8862825089240184,
+                "precision": 0.995418098510882,
+                "n": 1961
+              },
+              "ldx11": {
+                "recall": 0.987410071942446,
+                "precision": 0.9803571428571428,
+                "n": 556
+              },
+              "ldx12": {
+                "recall": 0.966996699669967,
+                "precision": 0.9766666666666667,
+                "n": 303
+              },
+              "ldx13": {
+                "recall": 0.987708947885939,
+                "precision": 0.9965277777777778,
+                "n": 2034
+              },
+              "ldx14": {
+                "recall": 0.9789156626506024,
+                "precision": 0.9986830553116769,
+                "n": 2324
+              },
+              "ldx15": {
+                "recall": 0.9801793298725814,
+                "precision": 0.9947318007662835,
+                "n": 2119
+              },
+              "ldx16": {
+                "recall": 0.8790504898266767,
+                "precision": 0.997008547008547,
+                "n": 2654
+              }
+            }
+          }
+        }
+      }
+    },
+    "note": "Reported per code, never pooled: for ldx the pilot aliases code identity with flowcell (issue #26), and for a panel whose codes are crossed with batch the run is the only honest holdout. Edit distances are against the reference the model EMITS (target[state_len:]); scoring against the full-length target inflates every distance and compresses the margin (issue #36)."
+  }
+}

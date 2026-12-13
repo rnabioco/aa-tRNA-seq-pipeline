@@ -22,15 +22,15 @@ ESCPOD_DIR="${REPO_ROOT}/resources/tools/escpod/${ESCPOD_VERSION}"
 # Pinned checksums for the release tarballs, from the release's SHA256SUMS.txt.
 # Pinned rather than fetched alongside the tarball so that re-tagging the
 # release upstream is caught here instead of being silently trusted.
-ESCPOD_SHA256_x86_64_linux="e8f8c11e4129ee7d9d58057168bc07070c13717ff4ace3f6c7376ada3ad997a2"
-ESCPOD_SHA256_aarch64_linux="315276278acc2fce3eb4f4c518326b5aee770cf036ea6995b77beed15a26520a"
-ESCPOD_SHA256_x86_64_darwin="09763e74bf4cba740313852ac7ac7302fe6367f3b3aa4916aff64f16d613e5d9"
-ESCPOD_SHA256_aarch64_darwin="2dd6f37426c35eb648d8fcaf63066fbac695b634ff17f3e728d79c3f5c14fb41"
+ESCPOD_SHA256_x86_64_linux="741bba01184d07f85c37db16715033d062cc55744e9646aee7ab4724c08776e5"
+ESCPOD_SHA256_aarch64_linux="e57c9123617da3a85627ecf24d6364ebbaaa6461b32fa7d805949b709b2c2844"
+ESCPOD_SHA256_x86_64_darwin="d0b49d4464f2e211bab5d2b23a970ac989c45c8677fe594ab46b134befadefed"
+ESCPOD_SHA256_aarch64_darwin="8343fe72d86cb04c85a89ba793c45cc02feae3daff7ee97da3f8091ebea84415"
 # The GPU build, for `ldx.gpu: true`. It is a SEPARATE artifact and the only
 # dynamically linked one (glibc >= 2.28), because the CUDA runtimes are
 # dlopened and so cannot be static-musl. x86_64 Linux only — upstream publishes
 # no other GPU target.
-ESCPOD_SHA256_x86_64_linux_gpu="f51a818ffa911cb473160abe98e2af442cbd176504241c8023942fb5e333b414"
+ESCPOD_SHA256_x86_64_linux_gpu="b87e6edcf6482df23071a74da1c44b5a96fc449eb00c9a0581076aa9e4b2994f"
 ESCPOD_GPU_TARGET="x86_64-unknown-linux-gnu-gpu"
 ESCPOD_GPU_DIR="${REPO_ROOT}/resources/tools/escpod/${ESCPOD_VERSION}-gpu"
 

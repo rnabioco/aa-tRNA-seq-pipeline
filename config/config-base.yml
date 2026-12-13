@@ -414,7 +414,16 @@ eschalign_version: 0.3.0
 #     the `boundary.margin` / `boundary.clamp_max_shift` bundle keys. No
 #     upstream CRF bundle has ever actually declared either (see `ldx` below),
 #     so the flags are what carry them; the escpod floor is for the flags.
-escpod_version: 0.32.0
+# 0.37.0 is what we run now (bumped from 0.32.0). Nothing between them changes
+# what the default feature-network bundle scores, nor the demux CRF path. Two
+# things matter for the windowed (TCN) bundle only: 0.36.0 fixed the banded-DP
+# refinement frame (#546) -- a bundle fitted on corpora refined by an earlier
+# release, e.g. charging_tcn_sup6_rna004@v0.1.0, is on the shifted frame and
+# 9% of its calls flip, which is why v0.1.2 (built on escpod 0.36.0) replaced it
+# here -- and 0.37.0 reads optional `waveform_model.preprocessing` provenance
+# keys, warning on a bundle that does not declare `refine_revision: current` in
+# them (v0.1.2 records it only in its prepare_config, so it warns; harmless).
+escpod_version: 0.37.0
 
 # modkit threshold parameters for modification calling
 # optimized thresholds based on ModkitOpt (Sneddon et al. 2025)
@@ -546,7 +555,7 @@ warpdemux:
 # fail silently.
 ldx:
   enabled: false
-  model: "resources/models/demux/barcode_crf_ldx16_rna004@v0.1.0"
+  model: "resources/models/demux/barcode_crf_ldx32_rna004@v0.2.3"
 
   # --- Boundary gating -----------------------------------------------------
   # BOTH of the next two values are set HERE as well as, possibly, in the

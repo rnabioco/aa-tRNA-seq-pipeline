@@ -52,7 +52,34 @@ visible and diffable, and the measurements that justify them are recorded below.
 escpod applies the flags as **overrides**, so the config wins over a bundle that
 declares something different.
 
-## `barcode_crf_ldx16_rna004@v0.1.0`  (default)
+## `barcode_crf_ldx32_rna004@v0.2.3`  (default)
+
+32-plex CTC-CRF barcode basecaller, `ldx01`..`ldx32`: the ldx16 panel plus 16
+further codes. Released 2026-12-13 (escapepod-models#155, built on escpod
+0.36.0). Boundary model `adapter_rna004@v1.1.0` (the bundle carries its own
+copy, `b59f8667…`), declares `boundary.margin: 200` / `clamp_max_shift: 0` and a
+lattice gate of `min_crf_margin: 2.0`.
+
+Held-out, on the bundle's own corpus split: exact match to the emitted
+reference 0.980, balanced recall 0.966 / precision 0.987 at the 0.97 gate.
+
+- **It replaced ldx16 as the default, and that is a model change, not a
+  rename.** ldx32 is a separate retrain, so calls on `ldx01`..`ldx16` are not
+  identical to ldx16's (the nbc16 -> ldx16 move changed ~8%; nobody has measured
+  this one against the fixture). A run demultiplexed with one is not comparable
+  to a run demultiplexed with the other. The ldx16 bundle below stays vendored
+  to reproduce and to compare against; set `ldx.model` to it for that.
+- **The gate is NOT the bundle's.** `ldx.min_crf_margin` stays at the value set
+  in `config-base.yml` (1.0), which was measured for ldx16; the bundle's
+  declared 2.0 and its auto-recommended 1.25 are upstream's numbers on upstream's
+  corpus. escpod applies the config flag as an override. Re-measure before
+  moving it.
+- Its codes `ldx17`..`ldx32` exist only here: the ldx16 CRF "snaps an unseen
+  code onto a trained sequence at edit distance 0 with a normal margin" (the
+  bundle's own note), so ldx16 cannot be used to check labels for them.
+- escpod >= 0.36.0 is what it was built and shipped against.
+
+## `barcode_crf_ldx16_rna004@v0.1.0`  (previous default)
 
 16-plex CTC-CRF barcode basecaller, and **the first bundle whose class names are
 `ldx01`..`ldx16`** rather than upstream's older `nbc` vocabulary. Released

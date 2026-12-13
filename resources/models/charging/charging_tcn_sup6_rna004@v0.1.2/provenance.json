@@ -1,34 +1,34 @@
 {
   "id": "charging_tcn_sup6_rna004",
-  "version": "0.1.0",
-  "full_id": "charging_tcn_sup6_rna004@v0.1.0",
+  "version": "0.1.2",
+  "full_id": "charging_tcn_sup6_rna004@v0.1.2",
   "kind": "charging",
   "format": "onnx",
   "chemistry": "rna004",
-  "created": "2026-09-07",
+  "created": "2026-12-13",
   "file": "charging_tcn_sup6_rna004.onnx",
-  "sha256": "1e4d171f36392733dd6e0489fcd9c5b25f5cf4c1a76c6873d3785b107acfa13a",
+  "sha256": "83d68c5fe37686d8382a59a4221d5076de7240b4f70dcb0ac18a48895791c0e0",
   "license": "CC-BY-4.0",
   "source": {
-    "escapepod_models_commit": "e5f7a6b4031a5d35a19cb185018403200c018a76",
-    "escapepod_models_dirty": true,
+    "escapepod_models_commit": "2af3561232ac0b2c446d78b5a9cd34fc704d78fc",
+    "escapepod_models_dirty": false,
     "escapepod_rs_commit": null,
-    "escapepod_rs_version": "escpod 0.19.0+3695bf9",
-    "escapepod_rs_binary": "/beevol/home/jhessel/.local/escpod-gpu-0.19.0/bin/escpod",
+    "escapepod_rs_version": "escpod 0.36.0",
+    "escapepod_rs_binary": "/beevol/home/jhessel/.local/escpod-gpu-0.36.0/bin/escpod",
     "training_script": "snakemake workflow (config: charging_tcn_sup6_rna004)",
     "trainable_source_pt": null,
     "builders": {
       "leech": {
-        "expected": "0.10.0",
-        "resolved": "0.10.0",
+        "expected": "0.18.0",
+        "resolved": "0.18.0",
         "environments": {
           "boundary": {
-            "leech": "0.10.0",
-            "leech_core": "0.10.0"
+            "leech": "0.18.0",
+            "leech_core": "0.18.0"
           },
           "boundary-gpu": {
-            "leech": "0.10.0",
-            "leech_core": "0.10.0"
+            "leech": "0.18.0",
+            "leech_core": "0.18.0"
           }
         }
       }
@@ -38,8 +38,8 @@
     "label_source": "Per-read LDX barcode call from barcode_crf_nbc16_rna004@v0.3.0, mapped to class by datasets.yaml:label_by_code -- ldx01-10 charged, ldx11-16 uncharged. The caller's error rate is the label-noise floor. The groups are enrichments, not purities: ldx06-10 is spiked and measures ~80% charged by an independent marker, and deacylation during prep converts charged -> uncharged. The operating point in the metrics does NOT rest on these labels; it is derived from ligation chemistry on the two pure blocks.",
     "dataset": "20260814_charged_vs_uncharged: E. coli K-12 MG1655 tRNA, 16 LDX codes on a single shared edx07 3' adapter, the same pool on two flowcells (Rep_1 PBK76952 train/val, Rep_2 PBK76980 test). Charging varies WITHIN each flowcell, which is what makes a cross-experiment test a generalisation axis rather than a batch measurement. The same physical run as ldx16_charging_20260814; only the basecaller differs.",
     "barcodes": null,
-    "n_train": 6716677,
-    "n_test": 7898071,
+    "n_train": 6717053,
+    "n_test": 7898146,
     "pipeline": "dorado 2.1.1 rna004_sup@v6.0.0 --emit-moves (NOTE the v6 naming change: no `130bps` infix); escpod demux detect --method cnn (adapter_rna004@v1.1.0) -> demux basecall --barcodes for the label; bwa mem -C -W13 -k6 -T20 -x ont2d vs resources/ref/eschColi_K_12_MG1655-edx07.fa; leech data prepare --anchor reference (CCAGGC + 2), signal reversed to 5'->3', median/MAD normalised, base-to-signal map refined by banded DP (2 iterations, half-bandwidth 5) against the RNA004 9-mer table; leech model train TCNDwellResidualLN; leech model export --format onnx.",
     "basecaller": {
       "model": "rna004_sup@v6.0.0",
@@ -58,8 +58,8 @@
     ],
     "label_source": "Per-read LDX barcode call from barcode_crf_nbc16_rna004@v0.3.0, mapped to class by datasets.yaml:label_by_code -- ldx01-10 charged, ldx11-16 uncharged. The caller's error rate is the label-noise floor. The groups are enrichments, not purities: ldx06-10 is spiked and measures ~80% charged by an independent marker, and deacylation during prep converts charged -> uncharged. The operating point in the metrics does NOT rest on these labels; it is derived from ligation chemistry on the two pure blocks.",
     "split": "train/val read-level within Rep_1 (PBK76952, 85/15 at seed 0); test = the whole of Rep_2 (PBK76980), a different flowcell on a different day. The cross-experiment test is the only honest number.",
-    "n_train": 6716677,
-    "n_test": 7898071,
+    "n_train": 6717053,
+    "n_test": 7898146,
     "geometry": {
       "input": "raw signal + sequence k-mer context + per-base features (3 tensors)",
       "signal_context": [
@@ -89,47 +89,47 @@
       },
       "architecture": "TCNDwellResidualLN"
     },
-    "best_val_auroc": 0.9763624046140057,
+    "best_val_auroc": 0.975590147146936,
     "val": {
-      "n": 1185295,
-      "auroc": 0.9763624045985875,
-      "auprc": 0.9934585483452868,
+      "n": 1185362,
+      "auroc": 0.9755901788182756,
+      "auprc": 0.9933032908585278,
       "flowcells": [
         "PBK76952"
       ]
     },
     "test_cross_experiment": {
-      "n": 7898071,
-      "auroc": 0.9752085993262302,
-      "auprc": 0.9929012178839454,
-      "balanced_accuracy": 0.9605493220546125,
-      "accuracy": 0.9834234207314673,
+      "n": 7898146,
+      "auroc": 0.9749742942510579,
+      "auprc": 0.9929109948892636,
+      "balanced_accuracy": 0.9593540810555734,
+      "accuracy": 0.9813067522428681,
       "confusion": [
         [
-          6765223,
-          54445
+          6748198,
+          71215
         ],
         [
-          76478,
-          1001925
+          76427,
+          1002306
         ]
       ],
       "confusion_order": "rows = true (uncharged, charged); columns = predicted",
-      "recall_uncharged": 0.99201647352921,
-      "recall_charged": 0.9290821705800151,
+      "recall_uncharged": 0.9895570190572122,
+      "recall_charged": 0.9291511430539345,
       "flowcells": [
         "PBK76980"
       ]
     },
-    "balanced_accuracy": 0.9605493220546125,
+    "balanced_accuracy": 0.9593540810555734,
     "corpus_counts": {
       "train": {
-        "charged": 894745,
-        "uncharged": 5821932
+        "charged": 895151,
+        "uncharged": 5821902
       },
       "test": {
-        "charged": 1078403,
-        "uncharged": 6819668
+        "charged": 1078733,
+        "uncharged": 6819413
       }
     },
     "output_convention": {
@@ -141,20 +141,20 @@
     "operating_point": {
       "cl": 200,
       "p_charged": 0.7823529411764706,
-      "fpr": 0.003781709021612196,
-      "tpr": 0.9756223891048704,
-      "tpr_shipped_convention": 0.9756223891048704,
-      "youden": 0.9718406800832582,
+      "fpr": 0.004288052358758738,
+      "tpr": 0.975339237881171,
+      "tpr_shipped_convention": 0.975339237881171,
+      "youden": 0.9710511855224123,
       "by_run": {
         "rep2": {
-          "n_neg": 6819668,
-          "n_pos": 828260,
-          "fpr": 0.003781709021612196,
-          "tpr": 0.9756223891048704
+          "n_neg": 6819413,
+          "n_pos": 828401,
+          "fpr": 0.004288052358758738,
+          "tpr": 0.975339237881171
         }
       },
-      "n_pos": 828260,
-      "n_neg": 6819668,
+      "n_pos": 828401,
+      "n_neg": 6819413,
       "positive_block_purity": 1.0,
       "purity": {
         "value": 1.0,
@@ -166,18 +166,18 @@
     },
     "calibration": {
       "method": "platt",
-      "a": 0.9229332804679871,
-      "b": 0.9570988416671753,
+      "a": 0.9097225069999695,
+      "b": 1.00648832321167,
       "expected_calibration_error": {
-        "before": 0.039445200258028404,
-        "after": 0.014966610688025751
+        "before": 0.04373404831689616,
+        "after": 0.0165682708114017
       },
-      "n_val_samples": 1185295,
+      "n_val_samples": 1185362,
       "fit_on": "the training experiment's validation split",
       "note": "post-hoc Platt scaling of the raw logit, learned by `leech model calibrate`. The operating point above is stated on the UNCALIBRATED probability, which is what the graph emits; applying Platt moves the probability scale and therefore the cl that corresponds to a given FPR."
     },
     "onnx_verification": {
-      "max_abs_diff_vs_torch": 1.7642974853515625e-05,
+      "max_abs_diff_vs_torch": 2.5272369384765625e-05,
       "decision_disagreements": 0,
       "n_chunks": 4096,
       "note": "real chunks through LeechDataset, not the exporter's synthetic rows. Says the weights survived export; it does not say a non-Python runtime can build the `sequence` input (escapepod-models#61)."

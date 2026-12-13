@@ -39,4 +39,4 @@ adapters:
 
 charging:
   # TCN bundle, not the feature-NN default. Same sup6 basecaller pairing.
-  model: "resources/models/charging/charging_tcn_sup6_rna004@v0.1.0"
+  model: "resources/models/charging/charging_tcn_sup6_rna004@v0.1.2"
