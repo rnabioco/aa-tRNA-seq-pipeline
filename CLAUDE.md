@@ -419,6 +419,7 @@ Key outputs per sample:
 - `summary/tables/{sample}/{sample}.charging_prob.tsv.gz` - Per-read charging probabilities
 - `summary/tables/{sample}/{sample}.charging_calls.tsv.gz` - Per-read calls, with a `reason` for every read the model did not score
 - `summary/tables/{sample}/{sample}.valid_reads_summary.tsv.gz` - Kept/rejected reads per tRNA and charge state; read it beside any charging fraction
+- `summary/reference_resolvability.tsv.gz` (+ `_pairs`) - Per reference, the best-case lead of a perfect read over the nearest other-unit reference (`max_lead`) and whether it clears `valid_reads.min_lead` (`resolvable`). References one nucleotide apart cap at 2, so none of their reads can pass the lead rule; `ambiguity_group` joins them. Informational only: nothing is merged. `valid_reads_summary` carries the same columns per tRNA
 - `bam/final/{sample}/{sample}.bam` - Final BAM with cl (charging), pt (adapter positions) and BC (barcode, demux runs only) tags, plus dorado's MM/ML modbase tags and a valid @RG
 
 Pipeline-level outputs:

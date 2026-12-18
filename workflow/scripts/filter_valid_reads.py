@@ -125,9 +125,20 @@ def main(args):
                 ]
             )
 
+    # Optional: the reference's own best-case separability (see
+    # reference_resolvability.py), so a low kept fraction can be read against
+    # whether any read of that reference could ever pass the lead rule.
+    extra_cols, extra = [], {}
+    if args.resolvability:
+        with gzip.open(args.resolvability, "rt") as fh:
+            extra = {r["tRNA"]: r for r in csv.DictReader(fh, delimiter="\t")}
+        extra_cols = ["max_lead", "resolvable", "ambiguity_group"]
+
     with gzip.open(args.summary, "wt") as fh:
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-        w.writerow(["tRNA", "charge", "n_total", "n_kept", "kept_frac", *REASONS])
+        w.writerow(
+            ["tRNA", "charge", "n_total", "n_kept", "kept_frac", *REASONS, *extra_cols]
+        )
         for (ref, charge), c in sorted(counts.items()):
             w.writerow(
                 [
@@ -137,6 +148,7 @@ def main(args):
                     c["n_kept"],
                     f"{c['n_kept'] / c['n_total']:.4f}",
                     *(c[r] for r in REASONS),
+                    *(extra.get(ref, {}).get(k, "") for k in extra_cols),
                 ]
             )
 
@@ -153,6 +165,10 @@ def parse_args(argv=None):
     ap.add_argument("--max-missing-5p", type=int, default=6)
     ap.add_argument("--max-missing-3p", type=int, default=3)
     ap.add_argument("--min-lead", type=int, default=3)
+    ap.add_argument(
+        "--resolvability",
+        help="reference_resolvability.py table; adds max_lead/resolvable/ambiguity_group to --summary",
+    )
     ap.add_argument("--tag", default="cl", help="charging tag (uint8)")
     ap.add_argument("--ml-threshold", type=int, default=200)
     return ap.parse_args(argv)

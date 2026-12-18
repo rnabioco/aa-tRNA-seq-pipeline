@@ -516,6 +516,7 @@ rule filter_valid_reads:
         bam=rules.add_adapter_tags.output.bam,
         bai=rules.add_adapter_tags.output.bai,
         reference=get_validated_reference(),
+        resolvability=rules.reference_resolvability.output.table,
     output:
         bam=maybe_temp(
             os.path.join(outdir, "bam", "valid", "{sample}", "{sample}.bam"),
@@ -551,6 +552,7 @@ rule filter_valid_reads:
             -i {input.bam} -o {output.bam} \
             --rejected {output.rejected} --summary {output.summary} \
             --reference {input.reference} \
+            --resolvability {input.resolvability} \
             --offset-5p {params.offset_5p} --offset-3p {params.offset_3p} \
             --max-missing-5p {params.max_missing_5p} \
             --max-missing-3p {params.max_missing_3p} \

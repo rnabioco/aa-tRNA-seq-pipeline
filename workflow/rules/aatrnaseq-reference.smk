@@ -278,3 +278,41 @@ rule trim_reference:
             --adapter-3p "{params.adapter_3p}" \
             2>&1 | tee {log}
         """
+
+
+rule reference_resolvability:
+    """
+    How well reads of each reference can be told from every other reference.
+
+    For a perfect read of A the largest lead over B is score(A,A) - score(A,B);
+    references one nucleotide apart cap at 2, below `valid_reads.min_lead`, so
+    no read of theirs can pass `filter_valid_reads` however clean it is. That is
+    a property of the reference panel, so it is computed once per run and
+    reported, not discovered as a mysteriously low kept fraction. Nothing is
+    merged or filtered. See reference_resolvability.py for the columns.
+    """
+    input:
+        reference=get_validated_reference(),
+    output:
+        table=os.path.join(outdir, "summary", "reference_resolvability.tsv.gz"),
+        pairs=os.path.join(outdir, "summary", "reference_resolvability_pairs.tsv.gz"),
+    log:
+        os.path.join(outdir, "logs", "reference_resolvability.log"),
+    params:
+        src=SCRIPT_DIR,
+        offset_5p=get_5p_offset(),
+        offset_3p=get_3p_offset(),
+        min_lead=config["valid_reads"]["min_lead"],
+        scoring=lambda wildcards: (
+            re.search(r"--scoring\s+(\S+)", config["opts"]["eschalign"]).group(1)
+            if re.search(r"--scoring\s+(\S+)", config["opts"]["eschalign"])
+            else "2,-1,-10,-1"
+        ),
+    shell:
+        """
+        python {params.src}/reference_resolvability.py \
+            --reference {input.reference} \
+            --offset-5p {params.offset_5p} --offset-3p {params.offset_3p} \
+            --scoring {params.scoring} --min-lead {params.min_lead} \
+            --output {output.table} --pairs {output.pairs} 2>{log}
+        """
