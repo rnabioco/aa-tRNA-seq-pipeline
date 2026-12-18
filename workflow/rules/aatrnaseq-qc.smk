@@ -255,6 +255,18 @@ rule read_attrition:
             ),
             sample=samples.keys(),
         ),
+        valid_reads=expand(
+            os.path.join(
+                outdir,
+                "summary",
+                "tables",
+                "{sample}",
+                "{sample}.valid_reads_summary.tsv.gz",
+            ),
+            sample=samples.keys(),
+        )
+        if config["valid_reads"]["enabled"]
+        else [],
         demux=get_demux_summaries,
         assigned=get_assigned_summaries,
     output:
@@ -270,6 +282,11 @@ rule read_attrition:
         # claims, or a dual-index pair the axes did not agree on" from what the
         # basecaller could not read, which the barcode-assigned -> basecalled
         # row otherwise lumps together.
+        valid_arg=lambda wildcards, input: (
+            f"--valid-reads-summary {' '.join(input.valid_reads)}"
+            if input.valid_reads
+            else ""
+        ),
         assigned_arg=lambda wildcards, input: (
             f"--assigned-summary {' '.join(input.assigned)}" if input.assigned else ""
         ),
@@ -281,5 +298,6 @@ rule read_attrition:
             --charging-calls {input.charging_calls} \
             {params.demux_arg} \
             {params.assigned_arg} \
+            {params.valid_arg} \
             --output {output.tsv} 2>&1 | tee {log}
         """

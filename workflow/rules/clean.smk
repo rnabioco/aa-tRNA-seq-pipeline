@@ -47,6 +47,7 @@ CLEAN_TARGETS = [
     "bam/charging",  # classify_charging output
     "bam/classified",  # retired transfer_bam_tags output (pre-v0.4.0 runs)
     "bam/adapter_tagged",  # add_adapter_tags output (hardlinked into bam/final)
+    "bam/valid",  # filter_valid_reads output (hardlinked into bam/final)
     "demux",  # warpdemux_output, split/edx POD5+FASTQ, read_ids
 ]
 

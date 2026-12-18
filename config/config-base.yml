@@ -61,6 +61,21 @@ reference:
   max_mismatch: 0
 
 # Charged vs uncharged tRNA classification, via `escpod classify`.
+# Reads that cannot honestly be counted for one tRNA are dropped before
+# anything is counted (issue #228): adapter-only reads (tied on every
+# reference, so they land on the first in the FASTA), reads truncated at either
+# tRNA end, reads within `min_lead` score of a reference outside their own unit
+# (same anticodon + T loop), and ties that cross units. Rejections are listed
+# in summary/tables/<sample>/<sample>.valid_reads.tsv.gz, and the kept fraction
+# per tRNA and charge state in ...valid_reads_summary.tsv.gz. Uncharged reads
+# are truncated about twice as often as charged, so they are kept less often;
+# that is reported, not corrected. `enabled: false` restores the old behaviour.
+valid_reads:
+  enabled: true
+  max_missing_5p: 6   # nt of tRNA 5' end the alignment may lack
+  max_missing_3p: 3   # nt of tRNA 3' end the alignment may lack
+  min_lead: 3         # AS - XS must be at least this
+
 charging:
   # Model bundle DIRECTORY, not a file. It is self-describing: it carries the
   # anchor definition, the feature recipe, the k-mer table it is defined

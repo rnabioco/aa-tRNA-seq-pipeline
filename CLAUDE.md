@@ -87,7 +87,7 @@ workflow/
 
 ```
 POD5 files → stage_pod5 (symlinks) → rebasecall (Dorado) → eschalign (dorado tags carried through, writes MD/NM) →
-classify_charging (escpod) → add_adapter_tags → finalize_bam → Summary tables
+classify_charging (escpod) → add_adapter_tags → filter_valid_reads → finalize_bam → Summary tables
 ```
 
 On an LDX run the first two steps are replaced (there is no per-sample POD5 to
@@ -109,7 +109,8 @@ rebasecall → detect_edx_adapters → extract_edx_read_ids → eschalign → cl
 3. **eschalign**: [`eschalign`](https://github.com/rnabioco/eschalign) (carved out of escpod 0.31.0, where it was `escpod align`; pinned by `eschalign_version`, installed by `pixi run setup`) scores every read against every reference (no seed index, so nothing to build) and writes a coordinate-sorted BAM with `MD`/`NM` matching `samtools calmd` -- the vendored-but-not-wired-up `charging_tcn_sup6_rna004` bundle reconstructs its per-read reference from `MD`, so this is load-bearing, not cosmetic. Dorado's tags (`mv`/`ns`/`ts` move table, MM/ML modbase calls) are copied through byte for byte, no FASTQ or `bwa mem` pipe involved. `stamp_read_groups.py` stamps SM/LB/BC onto the uBAM's @RG (and a constant `BC` tag on every record for barcoded samples) into a transient stamped uBAM first, since escpod cannot add a header line or tag itself and cannot read a pipe; the stamped copy is deleted once alignment finishes. Scoring/threshold come from `opts.eschalign` (defaulted to bwa's own `-A1 -B1 -O1 -E1 -T 20`); references tied at the best score are listed in `XA` (bwa's format) with MAPQ 0. `-F 2324` after filters to primary forward alignments
 4. **classify_charging**: Run `escpod classify` to classify charged vs uncharged reads. Writes a `cl` tag onto the records it scored and passes every other record through unchanged, so dorado's MM/ML modbase tags survive and no tag round-trip is needed. Also emits a per-read calls TSV with a `reason` for every read it did not score. It is handed the sample's whole signal store (staged directory, WarpDemuX split POD5, or the raw LDX run) and looks reads up by the BAM's ids, so no EDX-filtered POD5 exists
 5. **add_adapter_tags**: Detect adapter positions and add pt tags with 5'/3' boundaries
-6. **finalize_bam**: Hardlink adapter-tagged BAM as final output
+6. **filter_valid_reads** (`valid_reads.enabled`, default on; #228): drop reads that cannot be counted for one tRNA — adapter-only or 5'/3'-truncated alignments, reads within `min_lead` score of another unit, and ties that cross units (anticodon + T loop). Rejections go to `{sample}.valid_reads.tsv.gz`, kept fraction per tRNA and charge state to `{sample}.valid_reads_summary.tsv.gz`. Uncharged reads are kept less often; this is reported, never reweighted
+7. **finalize_bam**: Hardlink the valid-reads BAM (or the adapter-tagged one when disabled) as final output
 
 ### Summary Generation
 
@@ -417,6 +418,7 @@ Key outputs per sample:
 - `summary/tables/{sample}/{sample}.charging.cpm.tsv.gz` - CPM-normalized charging counts
 - `summary/tables/{sample}/{sample}.charging_prob.tsv.gz` - Per-read charging probabilities
 - `summary/tables/{sample}/{sample}.charging_calls.tsv.gz` - Per-read calls, with a `reason` for every read the model did not score
+- `summary/tables/{sample}/{sample}.valid_reads_summary.tsv.gz` - Kept/rejected reads per tRNA and charge state; read it beside any charging fraction
 - `bam/final/{sample}/{sample}.bam` - Final BAM with cl (charging), pt (adapter positions) and BC (barcode, demux runs only) tags, plus dorado's MM/ML modbase tags and a valid @RG
 
 Pipeline-level outputs:

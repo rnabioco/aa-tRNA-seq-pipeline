@@ -495,18 +495,93 @@ rule add_adapter_tags:
         """
 
 
+rule filter_valid_reads:
+    """
+    Keep only reads that can be counted for one tRNA (issue #228).
+
+    Adapter-only reads score identically on every reference and eschalign
+    writes the first one as primary, so without this they pile onto the first
+    reference in the FASTA; truncated reads carry only the 3' end of the tRNA,
+    which several tRNAs share. Both also distort T-loop modification levels.
+    Rules and thresholds are in filter_valid_reads.py and `valid_reads`.
+
+    `bam/final` is this rule's output when `valid_reads.enabled`, so every
+    consumer (charging table, modkit, coverage, QC) sees valid reads only.
+    Nothing is lost silently: `valid_reads.tsv.gz` lists each rejected read and
+    why, and `valid_reads_summary.tsv.gz` gives the kept fraction per reference
+    and charge state. The charged/uncharged asymmetry in what is kept is
+    reported there, not corrected.
+    """
+    input:
+        bam=rules.add_adapter_tags.output.bam,
+        bai=rules.add_adapter_tags.output.bai,
+        reference=get_validated_reference(),
+    output:
+        bam=maybe_temp(
+            os.path.join(outdir, "bam", "valid", "{sample}", "{sample}.bam"),
+            tier="cascade",
+        ),
+        bai=maybe_temp(
+            os.path.join(outdir, "bam", "valid", "{sample}", "{sample}.bam.bai"),
+            tier="cascade",
+        ),
+        rejected=os.path.join(
+            outdir, "summary", "tables", "{sample}", "{sample}.valid_reads.tsv.gz"
+        ),
+        summary=os.path.join(
+            outdir,
+            "summary",
+            "tables",
+            "{sample}",
+            "{sample}.valid_reads_summary.tsv.gz",
+        ),
+    log:
+        os.path.join(outdir, "logs", "filter_valid_reads", "{sample}"),
+    params:
+        src=SCRIPT_DIR,
+        offset_5p=get_5p_offset(),
+        offset_3p=get_3p_offset(),
+        max_missing_5p=config["valid_reads"]["max_missing_5p"],
+        max_missing_3p=config["valid_reads"]["max_missing_3p"],
+        min_lead=config["valid_reads"]["min_lead"],
+        ml_threshold=config["charging"]["ml_threshold"],
+    shell:
+        """
+        python {params.src}/filter_valid_reads.py \
+            -i {input.bam} -o {output.bam} \
+            --rejected {output.rejected} --summary {output.summary} \
+            --reference {input.reference} \
+            --offset-5p {params.offset_5p} --offset-3p {params.offset_3p} \
+            --max-missing-5p {params.max_missing_5p} \
+            --max-missing-3p {params.max_missing_3p} \
+            --min-lead {params.min_lead} \
+            --ml-threshold {params.ml_threshold} 2>{log}
+
+        samtools index {output.bam}
+        """
+
+
+# finalize_bam links whichever BAM is the last step of the chain.
+_final_source = (
+    rules.filter_valid_reads.output
+    if config["valid_reads"]["enabled"]
+    else rules.add_adapter_tags.output
+)
+
+
 rule finalize_bam:
     """
     Produce the final BAM for downstream analysis.
 
-    Hardlinks the adapter-tagged BAM as the final output so that temp() cleanup
+    Hardlinks the last BAM of the chain (the valid-reads BAM, or the
+    adapter-tagged one when `valid_reads.enabled` is false) as the final output so that temp() cleanup
     of the upstream BAMs (the `cascade` tier) does not break downstream
     consumers. EDX filtering happens before alignment (eschalign aligns only
     the sample's own reads), so this is a plain passthrough.
     """
     input:
-        bam=rules.add_adapter_tags.output.bam,
-        bai=rules.add_adapter_tags.output.bai,
+        bam=_final_source.bam,
+        bai=_final_source.bai,
     output:
         bam=os.path.join(outdir, "bam", "final", "{sample}", "{sample}.bam"),
         bai=os.path.join(outdir, "bam", "final", "{sample}", "{sample}.bam.bai"),
