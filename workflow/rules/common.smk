@@ -858,6 +858,11 @@ def pipeline_outputs():
     # went unnoticed for every run before 2026-08-09 (issue #110).
     outs.append(os.path.join(outdir, "summary", "read_attrition.tsv.gz"))
 
+    # Which references can be told apart at all, from the panel alone. Always
+    # on and cheap; the per-sample kept fractions are read against it.
+    outs.append(os.path.join(outdir, "summary", "reference_resolvability.tsv.gz"))
+    outs.append(os.path.join(outdir, "summary", "reference_resolvability_pairs.tsv.gz"))
+
     outs += expand(
         os.path.join(
             outdir, "summary", "tables", "{sample}", "{sample}.{values}.bg.gz"

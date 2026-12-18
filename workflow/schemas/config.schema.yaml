@@ -85,6 +85,14 @@ properties:
     additionalProperties: false
     properties:
       gpu: {type: boolean}
+  valid_reads:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled: {type: boolean}
+      max_missing_5p: {type: integer, minimum: 0}
+      max_missing_3p: {type: integer, minimum: 0}
+      min_lead: {type: integer, minimum: 0}
   charging:
     type: object
     additionalProperties: false

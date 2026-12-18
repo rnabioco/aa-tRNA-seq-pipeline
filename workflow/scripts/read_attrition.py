@@ -69,6 +69,13 @@ def main() -> None:
         default=[],
         help="per-run assigned_summary.tsv from the escpod join (sample, assigned, split_children)",
     )
+    ap.add_argument(
+        "--valid-reads-summary",
+        type=Path,
+        nargs="*",
+        default=[],
+        help="per-sample valid_reads_summary.tsv.gz from filter_valid_reads.py",
+    )
     ap.add_argument("--edx-concordance", type=Path)
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
@@ -177,13 +184,37 @@ def main() -> None:
             "no alignment to the reference",
         )
     )
+    # Reads the validity filter handed on; the charge-calling gate starts there.
+    entering_charge = totals["aligned"]
+    if args.valid_reads_summary:
+        n_total = n_kept = 0
+        reasons_n: dict[str, int] = {}
+        for p in args.valid_reads_summary:
+            df = _read_tsv(p)
+            n_total += int(df["n_total"].sum())
+            n_kept += int(df["n_kept"].sum())
+            for r in ("trunc_5p", "trunc_3p", "low_lead", "cross_unit"):
+                reasons_n[r] = reasons_n.get(r, 0) + int(df[r].sum())
+        why = ", ".join(f"{r} {n:,}" for r, n in reasons_n.items() if n)
+        rows.append(
+            (
+                "aligned",
+                "valid",
+                n_total,
+                n_kept,
+                n_total - n_kept,
+                "adapter-only, truncated or ambiguous (reads can have several "
+                f"reasons): {why}",
+            )
+        )
+        entering_charge = n_kept
     rows.append(
         (
-            "aligned",
+            "valid" if args.valid_reads_summary else "aligned",
             "charge-called",
-            totals["aligned"],
+            entering_charge,
             totals["classified"],
-            totals["aligned"] - totals["classified"],
+            entering_charge - totals["classified"],
             "not emitted by the charging model",
         )
     )
@@ -221,8 +252,8 @@ def main() -> None:
     if anchor["scored"]:
         uncallable = anchor["ends_before_anchor"] + anchor["starts_after_anchor"]
         pct_uncallable = 100 * uncallable / anchor["scored"]
-        drop = totals["aligned"] - totals["classified"]
-        pct_drop = 100 * drop / totals["aligned"] if totals["aligned"] else 0.0
+        drop = entering_charge - totals["classified"]
+        pct_drop = 100 * drop / entering_charge if entering_charge else 0.0
         if not n_anchored:
             cascade.loc[cascade["to_stage"] == "charge-called", "reason"] = (
                 f"not emitted by the charging model; {pct_uncallable:.2f}% of "
